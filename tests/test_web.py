@@ -78,6 +78,18 @@ class WebTests(unittest.TestCase):
         """Checking off a habit ID that does not exist returns 404."""
         self.assertEqual(self.client.post("/habits/999/check").status_code, 404)
 
+    def test_delete_habit(self):
+        """Deleting a habit removes it together with its history."""
+        response = self.client.post("/habits/1/delete")
+        self.assertEqual(response.status_code, 303)
+        self.assertNotIn(1, [h["id"] for h in self.habits()])
+        self.assertEqual(len(self.habits()), 4)
+
+    def test_delete_unknown_habit_returns_404(self):
+        """Deleting a habit ID that does not exist returns 404 and changes nothing."""
+        self.assertEqual(self.client.post("/habits/999/delete").status_code, 404)
+        self.assertEqual(len(self.habits()), 5)
+
     def test_api_contains_streaks(self):
         """The JSON API reports the longest streak from the example data."""
         best = {h["name"]: h["longest_streak"] for h in self.habits()}

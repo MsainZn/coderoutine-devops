@@ -28,7 +28,7 @@
   <table>
     <thead>
       <tr><th>ID</th><th>Habit</th><th>Period</th><th class="num">Check-offs</th>
-          <th class="num">Current streak</th><th class="num">Longest streak</th><th></th></tr>
+          <th class="num">Current streak</th><th class="num">Longest streak</th><th></th><th></th></tr>
     </thead>
     <tbody>
       {% for habit in habits %}
@@ -44,9 +44,15 @@
             <button type="submit">Check off</button>
           </form>
         </td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('delete_habit', habit_id=habit.id) }}"
+                onsubmit="return confirm('Delete this habit and its history?');">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
       </tr>
       {% else %}
-      <tr><td colspan="7">No habits yet.</td></tr>
+      <tr><td colspan="8">No habits yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -4,8 +4,8 @@ The web layer is a thin shell around the existing modules: storage stays in
 :class:`src.storage.HabitStore` and every calculation stays in
 :mod:`src.analytics`. It adds three things that a deployed service needs:
 
-* ``GET /`` shows all habits with their streaks and lets a user create a
-  habit or check one off.
+* ``GET /`` shows all habits with their streaks and lets a user create,
+  check off or delete a habit.
 * ``GET /api/habits`` returns the same data as JSON.
 * ``GET /health`` reports the running version (the Git commit the image was
   built from) and the environment name, so the pipeline can check that the
@@ -140,6 +140,14 @@ def create_app(db_path: Optional[str] = None) -> Flask:
             habit = find(store.load_all(), habit_id)
             store.check_off(habit)
         app.logger.info("habit_checked_off id=%s", habit_id)
+        return redirect(url_for("index"), code=303)
+
+    @app.post("/habits/<int:habit_id>/delete")
+    def delete_habit(habit_id: int):
+        with open_store() as store:
+            if not store.delete(habit_id):
+                abort(404, description=f"There is no habit with ID {habit_id}.")
+        app.logger.info("habit_deleted id=%s", habit_id)
         return redirect(url_for("index"), code=303)
 
     @app.get("/api/habits")
