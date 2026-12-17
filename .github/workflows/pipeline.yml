@@ -1,6 +1,7 @@
 name: CI/CD pipeline
 
-# Every pull request to main and every push to main runs the unit tests.
+# Pull requests only run the tests. A merge to main (push) also builds the
+# container image and pushes it to the GitHub Container Registry.
 on:
   pull_request:
     branches: [main]
@@ -14,6 +15,9 @@ permissions:
 defaults:
   run:
     shell: bash
+
+env:
+  IMAGE: ghcr.io/msainzn/coderoutine-devops
 
 jobs:
   test:
@@ -41,3 +45,35 @@ jobs:
             cat coverage.txt 2>/dev/null || echo "Tests failed before the coverage report."
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  build-image:
+    name: build-image
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ env.IMAGE }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          build-args: APP_VERSION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Job summary
+        run: |
+          echo "### Image pushed" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`${IMAGE}:${GITHUB_SHA}\` ($(date -u '+%Y-%m-%d %H:%M UTC'))" >> "$GITHUB_STEP_SUMMARY"
