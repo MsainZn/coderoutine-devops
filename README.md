@@ -50,5 +50,5 @@ docker run -p 8000:8000 -e APP_ENV=local coderoutine
 | `src/web.py`, `src/templates/` | Flask web interface, JSON API and `/health` |
 | `tests/` | Unit tests for every module |
 | `Dockerfile` | Container image run by gunicorn |
-| `.github/workflows/` | CI/CD pipeline and delivery metrics |
-| `scripts/` | Deploy-and-verify script and the lead time script |
+| `.github/workflows/` | CI/CD pipeline |
+| `scripts/` | Deploy-and-verify script |
