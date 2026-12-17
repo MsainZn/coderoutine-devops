@@ -134,7 +134,6 @@ def create_app(db_path: Optional[str] = None) -> Flask:
     def index():
         with open_store() as store:
             habits = [summary(h) for h in analytics.list_habits(store.load_all())]
-        habits.sort(key=lambda h: h["current_streak"], reverse=True)
         return render_template("index.html", habits=habits, error=request.args.get("error"),
                                env=app.config["ENVIRONMENT"], version=app.config["VERSION"])
 
