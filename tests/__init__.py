@@ -1,9 +1,9 @@
-"""Unit tests of CodeRoutine (42 tests in 4 files).
+"""Unit tests of CodeRoutine (51 tests in 5 files).
 
 What has to be installed
 ------------------------
-Nothing. The tests use ``unittest``, which is part of the Python standard
-library, so a normal Python 3.7+ installation is enough. Check it on macOS
+The web tests need Flask (``pip install -r requirements-dev.txt``). All
+other tests use only ``unittest`` from the Python standard library. Check Python on macOS
 in Terminal with::
 
     python3 --version
@@ -21,7 +21,7 @@ One file, one class or one single test::
     python3 -m unittest tests.test_analytics.LongestStreakTests -v
     python3 -m unittest tests.test_analytics.LongestStreakTests.test_leap_day -v
 
-The last lines must read ``Ran 42 tests`` and ``OK``. Every test prints a
+The last lines must read ``Ran 51 tests`` and ``OK``. Every test prints a
 one-line description of what it checks, for example
 ``28 Feb, 29 Feb and 1 Mar 2020 form one streak of 3 days. ... ok``.
 
@@ -35,6 +35,8 @@ What is tested
   that no function changes its input.
 * test_menu.py (5 tests): whole menu sessions with typed input that is
   simulated, including wrong input.
+* test_web.py (9 tests): the web pages, the JSON API and the health check,
+  using Flask's test client and a temporary database.
 
 The tests never touch the real database ``data/coderoutine.sqlite3``. They use
 an in-memory database or a temporary folder that is removed afterwards.

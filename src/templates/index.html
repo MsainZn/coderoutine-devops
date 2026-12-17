@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeRoutine ({{ env }})</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; color: #1f2933; }
+    header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #d9e2ec; }
+    .env { font-size: .85rem; padding: .2rem .6rem; border-radius: 1rem; background: #e3f8ff; }
+    table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e4e7eb; }
+    td.num, th.num { text-align: right; }
+    form.inline { margin: 0; }
+    button { cursor: pointer; padding: .3rem .8rem; }
+    .error { background: #ffe3e3; padding: .6rem 1rem; border-radius: .3rem; }
+    footer { color: #7b8794; font-size: .85rem; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CodeRoutine</h1>
+    <span class="env">environment: {{ env }}</span>
+  </header>
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Habit</th><th>Period</th><th class="num">Check-offs</th>
+          <th class="num">Current streak</th><th class="num">Longest streak</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for habit in habits %}
+      <tr>
+        <td>{{ habit.id }}</td>
+        <td>{{ habit.name }}</td>
+        <td>{{ habit.periodicity }}</td>
+        <td class="num">{{ habit.check_offs }}</td>
+        <td class="num">{{ habit.current_streak }} {{ habit.unit }}(s)</td>
+        <td class="num">{{ habit.longest_streak }} {{ habit.unit }}(s)</td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('check_off', habit_id=habit.id) }}">
+            <button type="submit">Check off</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">No habits yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Create a habit</h2>
+  <form method="post" action="{{ url_for('create_habit') }}">
+    <input name="name" placeholder="Task, e.g. Practise SQL" required>
+    <select name="periodicity">
+      <option value="daily">daily</option>
+      <option value="weekly">weekly</option>
+    </select>
+    <button type="submit">Create</button>
+  </form>
+
+  <footer>Version {{ version[:7] }}</footer>
+</body>
+</html>
