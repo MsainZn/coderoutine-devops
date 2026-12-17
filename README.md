@@ -23,6 +23,7 @@ The workflow is in [.github/workflows/pipeline.yml](.github/workflows/pipeline.y
 
 * Every request and every change of data is written as one log line to standard output, including the environment and version, and can be read in the Render log view.
 * Each job writes a summary with the date, image and health answer to the workflow run page.
+* The **Delivery metrics** workflow (started by hand from the Actions tab) measures the change lead time of every merged pull request with [scripts/delivery_metrics.py](scripts/delivery_metrics.py).
 
 ## Run it locally
 
@@ -50,5 +51,5 @@ docker run -p 8000:8000 -e APP_ENV=local coderoutine
 | `src/web.py`, `src/templates/` | Flask web interface, JSON API and `/health` |
 | `tests/` | Unit tests for every module |
 | `Dockerfile` | Container image run by gunicorn |
-| `.github/workflows/` | CI/CD pipeline |
-| `scripts/` | Deploy-and-verify script |
+| `.github/workflows/` | CI/CD pipeline and delivery metrics |
+| `scripts/` | Deploy-and-verify script and the lead time script |
