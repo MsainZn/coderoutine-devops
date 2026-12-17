@@ -1,7 +1,7 @@
 name: CI/CD pipeline
 
-# Pull requests only run the tests. A merge to main (push) also builds the
-# container image and pushes it to the GitHub Container Registry.
+# Pull requests only run the tests. A merge to main (push) runs the whole
+# path: test -> build image -> deploy to dev -> approval -> deploy to staging.
 on:
   pull_request:
     branches: [main]
@@ -77,3 +77,35 @@ jobs:
         run: |
           echo "### Image pushed" >> "$GITHUB_STEP_SUMMARY"
           echo "\`${IMAGE}:${GITHUB_SHA}\` ($(date -u '+%Y-%m-%d %H:%M UTC'))" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-dev:
+    name: deploy-dev
+    needs: build-image
+    runs-on: ubuntu-latest
+    concurrency: deploy-dev
+    environment:
+      name: dev
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy image to Render and wait for the new version
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: scripts/deploy.sh "${{ needs.build-image.outputs.image }}"
+
+  deploy-staging:
+    name: deploy-staging
+    needs: [build-image, deploy-dev]
+    runs-on: ubuntu-latest
+    concurrency: deploy-staging
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Promote the same image to staging and wait for the new version
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: scripts/deploy.sh "${{ needs.build-image.outputs.image }}"
