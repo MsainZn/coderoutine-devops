@@ -1,4 +1,4 @@
-"""Unit tests of CodeRoutine (53 tests in 5 files).
+"""Unit tests of CodeRoutine (58 tests in 5 files).
 
 What has to be installed
 ------------------------
@@ -21,7 +21,7 @@ One file, one class or one single test::
     python3 -m unittest tests.test_analytics.LongestStreakTests -v
     python3 -m unittest tests.test_analytics.LongestStreakTests.test_leap_day -v
 
-The last lines must read ``Ran 53 tests`` and ``OK``. Every test prints a
+The last lines must read ``Ran 58 tests`` and ``OK``. Every test prints a
 one-line description of what it checks, for example
 ``28 Feb, 29 Feb and 1 Mar 2020 form one streak of 3 days. ... ok``.
 
@@ -30,12 +30,12 @@ What is tested
 * test_habit.py (9 tests): creating a Habit, input checks, check-offs.
 * test_storage.py (7 tests): saving and reloading with SQLite, delete,
   error handling. A temporary database file is used.
-* test_analytics.py (21 tests): the four required analyses on the four week
+* test_analytics.py (25 tests): the four required analyses on the four week
   example data, current streaks, calendar edge cases, the monthly report and
   that no function changes its input.
 * test_menu.py (5 tests): whole menu sessions with typed input that is
   simulated, including wrong input.
-* test_web.py (11 tests): the web pages, the JSON API and the health check,
+* test_web.py (12 tests): the web pages, the JSON API and the health check,
   using Flask's test client and a temporary database.
 
 The tests never touch the real database ``data/coderoutine.sqlite3``. They use

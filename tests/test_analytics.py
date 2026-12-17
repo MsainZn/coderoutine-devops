@@ -1,6 +1,6 @@
 """Unit tests for the functional analytics module.
 
-21 tests. Most of them use the four week example data (fixture) from
+25 tests. Most of them use the four week example data (fixture) from
 sample_data.py, whose correct answers were counted by hand in advance:
 
 ===================================  ===========  ==============
@@ -129,6 +129,30 @@ class CurrentStreakTests(unittest.TestCase):
     def test_never_completed(self):
         """A habit without check-offs has a current streak of 0."""
         self.assertEqual(analytics.current_streak(make_habit("daily"), date(2021, 1, 1)), 0)
+
+
+class CurrentPeriodTests(unittest.TestCase):
+    """Whether a habit is already done in the running day or week."""
+
+    def test_daily_done_today(self):
+        """A daily habit checked off today is done for the current period."""
+        self.assertTrue(analytics.done_in_current_period(
+            make_habit("daily", "2021-02-10T09:00"), date(2021, 2, 10)))
+
+    def test_daily_done_yesterday_is_open_today(self):
+        """A daily habit checked off yesterday is still open today."""
+        self.assertFalse(analytics.done_in_current_period(
+            make_habit("daily", "2021-02-09T23:30"), date(2021, 2, 10)))
+
+    def test_weekly_done_on_monday_counts_for_the_whole_week(self):
+        """A weekly habit checked off on Monday is done until Sunday of that week."""
+        self.assertTrue(analytics.done_in_current_period(
+            make_habit("weekly", "2021-02-08T09:00"), date(2021, 2, 11)))
+
+    def test_weekly_done_last_week_is_open(self):
+        """A weekly habit checked off on Sunday is open again on Monday."""
+        self.assertFalse(analytics.done_in_current_period(
+            make_habit("weekly", "2021-02-07T20:00"), date(2021, 2, 8)))
 
 
 class MonthlyStruggleTests(unittest.TestCase):

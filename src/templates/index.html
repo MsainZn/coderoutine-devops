@@ -12,6 +12,8 @@
     th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e4e7eb; }
     td.num, th.num { text-align: right; }
     form.inline { margin: 0; }
+    td.done { color: #0b7a3e; font-weight: 600; }
+    td.open { color: #a61b1b; }
     button { cursor: pointer; padding: .3rem .8rem; }
     .error { background: #ffe3e3; padding: .6rem 1rem; border-radius: .3rem; }
     footer { color: #7b8794; font-size: .85rem; margin-top: 2rem; }
@@ -27,7 +29,7 @@
 
   <table>
     <thead>
-      <tr><th>ID</th><th>Habit</th><th>Period</th><th class="num">Check-offs</th>
+      <tr><th>ID</th><th>Habit</th><th>Period</th><th>This period</th><th class="num">Check-offs</th>
           <th class="num">Current streak</th><th class="num">Longest streak</th><th></th><th></th></tr>
     </thead>
     <tbody>
@@ -36,6 +38,7 @@
         <td>{{ habit.id }}</td>
         <td>{{ habit.name }}</td>
         <td>{{ habit.periodicity }}</td>
+        <td class="{{ 'done' if habit.done_this_period else 'open' }}">{{ 'done' if habit.done_this_period else 'open' }}</td>
         <td class="num">{{ habit.check_offs }}</td>
         <td class="num">{{ habit.current_streak }} {{ habit.unit }}(s)</td>
         <td class="num">{{ habit.longest_streak }} {{ habit.unit }}(s)</td>
@@ -52,7 +55,7 @@
         </td>
       </tr>
       {% else %}
-      <tr><td colspan="8">No habits yet.</td></tr>
+      <tr><td colspan="9">No habits yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -112,6 +112,7 @@ def create_app(db_path: Optional[str] = None) -> Flask:
             "check_offs": len(habit.completions),
             "current_streak": analytics.current_streak(habit, today),
             "longest_streak": analytics.longest_streak(habit),
+            "done_this_period": analytics.done_in_current_period(habit, today),
             "unit": habit.period_unit,
         }
 
