@@ -1,0 +1,11 @@
+.git
+.github
+tests
+scripts
+docs
+data
+tmp
+*.md
+.coveragerc
+requirements-dev.txt
+**/__pycache__
