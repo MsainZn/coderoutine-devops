@@ -1,0 +1,3 @@
+# Run-time packages plus the tools used by the CI pipeline.
+-r requirements.txt
+coverage==7.18.0
