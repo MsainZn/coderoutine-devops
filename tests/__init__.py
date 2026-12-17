@@ -1,4 +1,4 @@
-"""Unit tests of CodeRoutine (60 tests in 5 files).
+"""Unit tests of CodeRoutine (61 tests in 5 files).
 
 What has to be installed
 ------------------------
@@ -21,7 +21,7 @@ One file, one class or one single test::
     python3 -m unittest tests.test_analytics.LongestStreakTests -v
     python3 -m unittest tests.test_analytics.LongestStreakTests.test_leap_day -v
 
-The last lines must read ``Ran 60 tests`` and ``OK``. Every test prints a
+The last lines must read ``Ran 61 tests`` and ``OK``. Every test prints a
 one-line description of what it checks, for example
 ``28 Feb, 29 Feb and 1 Mar 2020 form one streak of 3 days. ... ok``.
 
@@ -35,7 +35,7 @@ What is tested
   that no function changes its input.
 * test_menu.py (5 tests): whole menu sessions with typed input that is
   simulated, including wrong input.
-* test_web.py (14 tests): the web pages, the JSON API and the health check,
+* test_web.py (15 tests): the web pages, the JSON API and the health check,
   using Flask's test client and a temporary database.
 
 The tests never touch the real database ``data/coderoutine.sqlite3``. They use

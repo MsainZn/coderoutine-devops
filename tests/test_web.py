@@ -81,6 +81,13 @@ class WebTests(unittest.TestCase):
         self.client.post(f"/habits/{self.habits()[-1]['id']}/check")
         self.assertTrue(self.habits()[-1]["done_this_period"])
 
+    def test_page_lists_running_streaks_first(self):
+        """Habits with the longest running streak are listed at the top of the page."""
+        self.client.post("/habits/5/check")
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertLess(page.index("Revisit and fix a previous error"),
+                        page.index("Solve an exercise independently"))
+
     def test_unknown_habit_returns_404(self):
         """Checking off a habit ID that does not exist returns 404."""
         self.assertEqual(self.client.post("/habits/999/check").status_code, 404)
