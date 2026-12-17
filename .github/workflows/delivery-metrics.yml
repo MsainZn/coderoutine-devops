@@ -1,0 +1,29 @@
+name: Delivery metrics
+
+# Started by hand (Actions tab > Delivery metrics > Run workflow). Reads the
+# repository's own pull requests and pipeline runs and writes the change
+# lead time report to the job summary.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  lead-time:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Change lead time report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/delivery_metrics.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: delivery-metrics
+          path: tmp/delivery_metrics.csv
