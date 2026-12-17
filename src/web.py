@@ -32,11 +32,12 @@ import logging
 import os
 import sqlite3
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
+from flask import Flask, abort, g, jsonify, redirect, render_template, request, url_for
 
 from src import analytics
 from src.habit import Habit
@@ -92,6 +93,19 @@ def create_app(db_path: Optional[str] = None) -> Flask:
                 store.add(habit)
             app.logger.info("database_seeded habits=5 path=%s", app.config["DB_PATH"])
     app.logger.info("app_started")
+
+    @app.before_request
+    def start_timer() -> None:
+        g.started = time.perf_counter()
+
+    @app.after_request
+    def log_request(response):
+        """Write one line per request with status and duration (health checks only at debug level)."""
+        duration_ms = (time.perf_counter() - g.get("started", time.perf_counter())) * 1000
+        level = logging.DEBUG if request.path == "/health" and response.status_code == 200 else logging.INFO
+        app.logger.log(level, "request method=%s path=%s status=%s duration_ms=%.1f",
+                       request.method, request.path, response.status_code, duration_ms)
+        return response
 
     def open_store() -> HabitStore:
         return HabitStore(app.config["DB_PATH"])

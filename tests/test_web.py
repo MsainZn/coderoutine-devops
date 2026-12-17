@@ -102,6 +102,21 @@ class WebTests(unittest.TestCase):
         best = {h["name"]: h["longest_streak"] for h in self.habits()}
         self.assertEqual(best["Solve an exercise independently"], 28)
 
+    def test_every_request_is_logged_with_status_and_duration(self):
+        """A page request writes one log line with method, path, status and duration."""
+        with self.assertLogs(self.app.logger, "INFO") as logs:
+            self.client.get("/api/habits")
+        line = logs.output[-1]
+        for text in ("request method=GET", "path=/api/habits", "status=200", "duration_ms="):
+            self.assertIn(text, line)
+
+    def test_successful_health_checks_are_not_logged_at_info_level(self):
+        """The platform calls /health often, so successful checks stay out of the normal log."""
+        with self.assertLogs(self.app.logger, "INFO") as logs:
+            self.client.get("/health")
+            self.app.logger.info("marker")
+        self.assertEqual(logs.output, ["INFO:src.web:marker"])
+
     def test_health_fails_when_the_database_cannot_be_opened(self):
         """/health returns 503 when the database is not reachable."""
         self.app.config["DB_PATH"] = str(Path(self.folder.name) / "missing" / "x.sqlite3")
