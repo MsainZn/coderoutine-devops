@@ -1,6 +1,6 @@
 """Unit tests for the Habit class (object-oriented model).
 
-9 tests: a new habit is checked (name, periodicity, creation time) and
+10 tests: a new habit is checked (name, periodicity, creation time) and
 check-offs are recorded correctly. No database is needed.
 
 Run only this file from the project folder::
@@ -31,6 +31,12 @@ class HabitCreationTests(unittest.TestCase):
         """A task needs a name."""
         with self.assertRaises(ValueError):
             Habit("   ", "daily")
+
+    def test_overlong_name_is_rejected(self):
+        """A task name may have 80 characters but not 81."""
+        self.assertEqual(len(Habit("x" * 80, "daily").name), 80)
+        with self.assertRaises(ValueError):
+            Habit("x" * 81, "daily")
 
     def test_unknown_periodicity_is_rejected(self):
         """Only daily and weekly are supported."""
