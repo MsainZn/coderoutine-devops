@@ -1,3 +1,2 @@
-# Optional development tool for measuring code coverage during tests.
-# The application and its tests run without it. Production does not require it.
-coverage
+# Packages the application needs at run time.
+# None yet: the command-line app only uses the Python standard library.
