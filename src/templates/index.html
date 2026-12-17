@@ -62,7 +62,7 @@
 
   <h2>Create a habit</h2>
   <form method="post" action="{{ url_for('create_habit') }}">
-    <input name="name" placeholder="Task, e.g. Practise SQL" required>
+    <input name="name" placeholder="Task, e.g. Practise SQL" maxlength="80" required>
     <select name="periodicity">
       <option value="daily">daily</option>
       <option value="weekly">weekly</option>

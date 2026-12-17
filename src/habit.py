@@ -23,6 +23,7 @@ from typing import List, Optional
 DAILY = "daily"
 WEEKLY = "weekly"
 PERIODICITIES = (DAILY, WEEKLY)
+MAX_NAME_LENGTH = 80
 
 
 @dataclass
@@ -38,7 +39,8 @@ class Habit:
         completions: Local timestamps of every check-off, oldest first.
 
     Raises:
-        ValueError: If the name is blank or the periodicity is unknown.
+        ValueError: If the name is blank or longer than 80 characters, or the
+            periodicity is unknown.
     """
 
     name: str
@@ -53,6 +55,8 @@ class Habit:
         self.periodicity = self.periodicity.strip().lower()
         if not self.name:
             raise ValueError("The habit needs a non-empty task name.")
+        if len(self.name) > MAX_NAME_LENGTH:
+            raise ValueError(f"The task name can have at most {MAX_NAME_LENGTH} characters.")
         if self.periodicity not in PERIODICITIES:
             raise ValueError("Periodicity must be 'daily' or 'weekly'.")
 

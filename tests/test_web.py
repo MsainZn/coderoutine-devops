@@ -66,6 +66,13 @@ class WebTests(unittest.TestCase):
         self.assertIn("non-empty task name", response.get_data(as_text=True))
         self.assertEqual(len(self.habits()), 5)
 
+    def test_overlong_name_is_explained(self):
+        """A name over 80 characters is rejected with a message instead of breaking the table."""
+        response = self.client.post("/habits", data={"name": "x" * 81, "periodicity": "daily"},
+                                    follow_redirects=True)
+        self.assertIn("at most 80 characters", response.get_data(as_text=True))
+        self.assertEqual(len(self.habits()), 5)
+
     def test_check_off_counts_and_starts_a_streak(self):
         """Checking off a habit adds one completion and gives a current streak of 1."""
         self.client.post("/habits", data={"name": "Read docs", "periodicity": "daily"})
