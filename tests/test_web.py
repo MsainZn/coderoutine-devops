@@ -74,6 +74,13 @@ class WebTests(unittest.TestCase):
         habit = self.habits()[-1]
         self.assertEqual((habit["check_offs"], habit["current_streak"]), (1, 1))
 
+    def test_page_shows_whether_a_habit_is_done_this_period(self):
+        """A new habit is open; after a check-off it is done for the current period."""
+        self.client.post("/habits", data={"name": "Read docs", "periodicity": "daily"})
+        self.assertFalse(self.habits()[-1]["done_this_period"])
+        self.client.post(f"/habits/{self.habits()[-1]['id']}/check")
+        self.assertTrue(self.habits()[-1]["done_this_period"])
+
     def test_unknown_habit_returns_404(self):
         """Checking off a habit ID that does not exist returns 404."""
         self.assertEqual(self.client.post("/habits/999/check").status_code, 404)
