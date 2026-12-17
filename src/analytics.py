@@ -114,7 +114,7 @@ def current_streak(habit: Habit, today: date) -> int:
 
 def done_in_current_period(habit: Habit, today: date) -> bool:
     """Return ``True`` if the habit was already checked off in the period that contains ``today``."""
-    return any(stamp.date() == today for stamp in habit.completions)
+    return period_start(today, habit.periodicity) in completed_periods(habit)
 
 
 def longest_streak_overall(habits: Iterable[Habit]) -> List[Tuple[Habit, int]]:
